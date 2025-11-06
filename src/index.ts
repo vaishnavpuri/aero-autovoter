@@ -1,6 +1,6 @@
 import cron from 'node-cron';
 import { config } from './config';
-import { chooseBestPool } from './services/data';
+import { chooseBestPoolWeighted } from './services/data';
 import { castVoteForPool } from './services/vote';
 import { claimBribesAndFees } from './services/claim';
 import { claimRebaseIfConfigured } from './services/rebase';
@@ -8,14 +8,14 @@ import { lockAllAeroAndMaybeExtend, swapAllToAero } from './services/compound';
 
 async function chooseAndVote() {
   console.log('Choosing best pool to vote...');
-  const best = await chooseBestPool();
+  const best = await chooseBestPoolWeighted();
   console.log(`Best pool: ${best.pool} (est AERO/week: ${best.aeroEquivalent})`);
   await castVoteForPool(best.pool, true);
 }
 
 async function claimAndCompound() {
   console.log('Fetching best pool snapshot for claim...');
-  const best = await chooseBestPool();
+  const best = await chooseBestPoolWeighted();
   console.log(`Claiming bribes/fees for pool: ${best.pool}`);
   await claimBribesAndFees(best.bribe, best.bribeTokens, best.fee, best.feeTokens);
   console.log('Claiming rebase if configured...');

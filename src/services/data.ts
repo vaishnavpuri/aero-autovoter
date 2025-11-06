@@ -1,7 +1,7 @@
 import { ethers } from 'ethers';
 import { config } from '../config';
 import { getWallet } from './provider';
-import { ERC20_ABI, REWARD_VOTING_ABI, ROUTER_ABI, VOTER_ABI } from '../abis';
+import { ERC20_ABI, REWARD_VOTING_ABI, ROUTER_ABI, VOTER_ABI, VOTING_ESCROW_ABI } from '../abis';
 import { withSlippage } from '../utils/math';
 
 export type PoolRewardSnapshot = {
@@ -106,5 +106,31 @@ export async function snapshotPools(limit?: number): Promise<PoolRewardSnapshot[
 export async function chooseBestPool(limit?: number) {
   const snaps = await snapshotPools(limit);
   return snaps[0];
+}
+
+export async function chooseBestPoolWeighted(limit?: number) {
+  const wallet = getWallet();
+  const voter = new ethers.Contract(config.voter, VOTER_ABI, wallet);
+  const escrow = new ethers.Contract(config.votingEscrow, VOTING_ESCROW_ABI, wallet);
+
+  const myPower: bigint = await escrow.balanceOfNFT(config.veNftId).catch(() => 0n);
+  const snaps = await snapshotPools(limit);
+  if (snaps.length === 0) {
+    throw new Error('No pools discovered from Voter');
+  }
+
+  let best = snaps[0];
+  let bestExpectedForYou = -1n;
+
+  for (const s of snaps) {
+    const poolWeight: bigint = await voter.weights(s.pool).catch(() => 0n);
+    const denom = poolWeight + myPower;
+    const expectedForYou = denom > 0n ? (s.aeroEquivalent * myPower) / denom : s.aeroEquivalent;
+    if (expectedForYou > bestExpectedForYou) {
+      bestExpectedForYou = expectedForYou;
+      best = s;
+    }
+  }
+  return best;
 }
 

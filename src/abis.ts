@@ -31,6 +31,7 @@ export const REWARD_VOTING_ABI = [
 ];
 
 export const VOTING_ESCROW_ABI = [
+  'function balanceOfNFT(uint256 tokenId) view returns (uint256)',
   'function increase_amount(uint256 tokenId, uint256 value)',
   'function increase_unlock_time(uint256 tokenId, uint256 unlockTime)',
   'function locked(uint256 tokenId) view returns (int128 amount, uint256 end)'

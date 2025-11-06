@@ -1,0 +1,22 @@
+{
+  "name": "aero-autovoter",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "ts-node --transpile-only src/index.ts",
+    "vote-now": "ts-node --transpile-only src/index.ts vote",
+    "claim-compound-now": "ts-node --transpile-only src/index.ts claim-compound"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "ethers": "^6.11.1",
+    "node-cron": "^3.0.3",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "ts-node": "^10.9.2",
+    "typescript": "^5.6.3"
+  }
+}
+
